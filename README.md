@@ -38,6 +38,10 @@ FlowOS_Enterprise/
 └── docs/                 # 17 engineering/security/acceptance reports + screenshots
 ```
 
+## Product discovery
+
+The Aurora website now includes a direct Home route, responsive product navigation, two original one-minute HD product films at `/films`, guided research workflow and enterprise evaluation FAQs. The films are hosted locally with playback controls, transcripts and downloads. See [Aurora product discovery](docs/architecture/AURORA_PRODUCT_DISCOVERY.md).
+
 ## Quick Start (Windows Localhost)
 
 ```powershell

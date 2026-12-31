@@ -1,0 +1,34 @@
+[
+  {
+    "id": "intelligence-in-focus",
+    "title": "Intelligence in focus",
+    "category": "Product overview",
+    "description": "From equity research and data lineage to versioned models and governed inference. See the workspaces that bring the research process together.",
+    "href": "/platform",
+    "linkLabel": "Explore the platform",
+    "scenes": [
+      {"title":"Research, brought together.","body":"One environment for quantitative intelligence, machine learning and evidence.","kind":"hero","labels":["Data intelligence","Machine learning","Governance"]},
+      {"title":"Study three research universes.","body":"Explore Growth, Value and Russell 2000 in a disciplined research framework.","kind":"books","labels":["Growth","Value","Russell 2000"]},
+      {"title":"Make models explainable.","body":"Inspect registered versions, model cards, feature schemas and experiment evidence.","kind":"models","labels":["Model registry","Feature schemas","Experiment evidence"]},
+      {"title":"Trace the evidence.","body":"Understand where data came from, what is missing and which features are eligible.","kind":"lineage","labels":["Dataset catalog","Provenance & lineage","Point-in-time readiness"]},
+      {"title":"Test hypotheses responsibly.","body":"Use schema-validated research inference and compare documented results.","kind":"inference","labels":["Single & batch inference","Baseline comparison","Uncertainty & limitations"]},
+      {"title":"Bring research into focus.","body":"Request a guided product demonstration for your research team.","kind":"end","labels":["FlowOS Enterprise","Research only · No trading execution"]}
+    ]
+  },
+  {
+    "id": "confidence-by-design",
+    "title": "Confidence by design",
+    "category": "Enterprise & trust",
+    "description": "Understand how identity verification, organization access, artifact integrity, monitoring and independent validation protect the research environment.",
+    "href": "/security",
+    "linkLabel": "Explore security and trust",
+    "scenes": [
+      {"title":"Trust starts with access.","body":"A research workspace built around verified identities and organization boundaries.","kind":"team","labels":["Research teams","ML engineers","Risk & compliance"]},
+      {"title":"Verify before you enter.","body":"Account verification, mandatory MFA and organization approval precede protected access.","kind":"identity","labels":["Verify email","Enroll and verify MFA","Organization approval"]},
+      {"title":"Know who can do what.","body":"Organization roles, authorization and audit history keep responsibilities clear.","kind":"roles","labels":["Organization roles","Scoped authorization","Audit events"]},
+      {"title":"Keep operations observable.","body":"Inspect data freshness, drift, incidents, artifact checks and recovery evidence.","kind":"monitor","labels":["Data freshness","Drift & incidents","Backup & recovery"]},
+      {"title":"Evidence before release.","body":"Independent validation remains pending. Research-only policy stays enforced.","kind":"governance","labels":["SHADOW_ONLY","Outcomes sealed","Production disabled"]},
+      {"title":"Research with confidence.","body":"Explore the architecture and request a stakeholder demonstration.","kind":"end","labels":["FlowOS Enterprise","Local research release · No live trading"]}
+    ]
+  }
+]

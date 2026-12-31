@@ -5,6 +5,8 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ResearchBooks, ResearchWorkflow } from "@/components/SpectrumMarketing";
 import { ArchitectureFlow, AuroraProductExplorer, AuroraRoles } from "@/components/AuroraShowcase";
+import { ProductFilms } from "@/components/ProductFilms";
+import { ClientWorkflow, ClientEvaluation } from "@/components/ClientDiscovery";
 
 export default function HomePage() {
   return <div className="sp-marketing aurora-site">
@@ -30,10 +32,12 @@ export default function HomePage() {
       <section className="aurora-summary aurora-container" aria-label="Platform capabilities">
         {[{i:FlaskConical,t:"Machine learning",d:"Verified artifact research",h:"/ml-intelligence"},{i:Database,t:"Data intelligence",d:"Provenance and feature lineage",h:"/data-intelligence"},{i:ShieldCheck,t:"Governance",d:"Evidence and authorization",h:"/model-governance"},{i:UsersRound,t:"Enterprise",d:"Organization workspaces",h:"/enterprise-solutions"}].map((x,i)=><Link key={x.h} href={x.h} data-tone={["blue","purple","green","cyan"][i]}><span className="aurora-summary-icon"><x.i size={24}/></span><span><strong>{x.t}</strong><small>{x.d}</small></span><ArrowUpRight size={18}/></Link>)}
       </section>
+      <ProductFilms/>
       <section id="platform-explorer" className="aurora-section aurora-container">
         <div className="aurora-section-head"><div><span className="aurora-overline">Platform</span><h2>Powerful research.<br/><span className="sp-gradient-text">One connected workspace.</span></h2></div><p>Move from datasets to research evidence with protected access across the full model lifecycle. Explore the actual workspaces before requesting access.</p></div>
         <AuroraProductExplorer/>
       </section>
+      <ClientWorkflow/>
       <section className="aurora-section aurora-research"><div className="aurora-container"><div className="aurora-section-head"><div><span className="aurora-overline">Research books</span><h2>Three universes.<br/>One disciplined framework.</h2></div><div><p>Explore book-specific evidence, not promises of future returns.</p><Link href="/methodology" className="sp-text-link">View methodology <ArrowRight size={16}/></Link></div></div><ResearchBooks/><p className="aurora-disclosure">Book visuals are conceptual illustrations, not prices or investment-performance charts.</p></div></section>
       <section className="aurora-section aurora-container"><div className="aurora-section-head"><div><span className="aurora-overline">Solutions</span><h2>Built for every research role.</h2></div><p>Give each team a focused workspace, with organization-level access and clear governance boundaries.</p></div><AuroraRoles/></section>
       <section className="aurora-architecture"><div className="aurora-container aurora-architecture-inner">
@@ -43,6 +47,7 @@ export default function HomePage() {
       <section className="aurora-section aurora-container"><div className="aurora-section-head"><div><span className="aurora-overline">Getting started</span><h2>From your first login to research.</h2></div><p>Verified identity and organization approval are part of the experience, not optional extras.</p></div><ResearchWorkflow/></section>
       <section className="aurora-container aurora-membership-promo"><div><span className="aurora-overline">Membership</span><h2>Start with research.<br/>Grow with your organization.</h2><p>Explore proposed monthly and yearly plans. Organization administrators can submit a tracked inquiry. Billing and paid entitlements are not enabled.</p><Link href="/pricing" className="aurora-button aurora-button-primary">Compare membership plans <ArrowRight size={18}/></Link></div><div className="aurora-plan-promo-grid">{[{t:"Free",d:"Platform exploration",c:"blue"},{t:"Professional",d:"Individual research",c:"purple"},{t:"Enterprise",d:"Team requirements",c:"green"},{t:"Custom",d:"Institutional integration",c:"cyan"}].map(p=><div key={p.t} data-tone={p.c}><span/><h3>{p.t}</h3><p>{p.d}</p></div>)}</div></section>
       <section className="aurora-section aurora-container"><div className="aurora-section-head"><div><span className="aurora-overline">Resources</span><h2>Research with context.</h2></div><Link href="/resources" className="sp-text-link">All resources <ArrowRight size={17}/></Link></div><div className="aurora-resources">{[{t:"Product documentation",d:"Guides for the research workspace and identity lifecycle.",h:"/docs"},{t:"Developer API",d:"Contracts, access scope and integration guidance.",h:"/developers/api"},{t:"Research release notes",d:"Verified findings, limitations and changes.",h:"/releases"}].map(x=><Link key={x.h} href={x.h}><h3>{x.t}<ArrowUpRight size={20}/></h3><p>{x.d}</p></Link>)}</div></section>
+      <ClientEvaluation/>
       <section className="aurora-container aurora-final"><div><h2>Bring your research into focus.</h2><p>Experience the authorized FlowOS research environment.</p></div><div className="aurora-actions"><Link href="/auth/signup" className="aurora-button aurora-button-light">Get Started <ArrowRight size={17}/></Link><Link href="/request-demo" className="aurora-button aurora-button-outline-light">Request a demo</Link></div></section>
     </main>
     <SiteFooter/>

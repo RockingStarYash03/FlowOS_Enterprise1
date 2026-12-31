@@ -6,6 +6,8 @@ const FOOTER_GROUPS = [
   {
     title: "Platform",
     links: [
+      ["Home", "/"],
+      ["Product films", "/films"],
       ["Platform Overview", "/platform"],
       ["System Architecture", "/architecture"],
       ["ML Intelligence", "/ml-intelligence"],

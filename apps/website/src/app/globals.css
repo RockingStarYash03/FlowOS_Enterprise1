@@ -2,6 +2,7 @@
 @source "../../../../packages";
 @import "../../../../packages/design-system/spectrum.css";
 @import "./aurora.css";
+@import "./discovery.css";
 
 /* Spectrum Premium: bright product-first, shared across public and private experiences. */
 :root {
