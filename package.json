@@ -1,0 +1,19 @@
+{
+  "name": "flowos-enterprise",
+  "version": "1.0.0-enterprise-local",
+  "private": true,
+  "workspaces": [
+    "apps/website",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm --workspace @flowos/website run dev",
+    "build": "npm --workspace @flowos/website run build",
+    "start": "npm --workspace @flowos/website run start",
+    "typecheck": "npm --workspace @flowos/website run typecheck",
+    "test:unit": "node --experimental-strip-types --test tests/unit/*.test.ts"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
