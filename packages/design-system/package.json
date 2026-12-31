@@ -1,0 +1,1 @@
+{"name":"@flowos/design-system","version":"1.0.0","private":true,"main":"./tokens.ts","types":"./tokens.ts","exports":{"./tokens":"./tokens.ts","./spectrum.css":"./spectrum.css"}}

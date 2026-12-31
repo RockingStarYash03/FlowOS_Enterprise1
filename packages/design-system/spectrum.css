@@ -1,0 +1,145 @@
+/**
+ * FlowOS Spectrum CSS Custom Properties (Light-first bright palette + optional secondary dark mode).
+ */
+:root {
+  --fx-royal: #2459D9;
+  --fx-royal-hover: #1D49B6;
+  --fx-violet: #8266ED;
+  --fx-aqua: #0AB7BA;
+  --fx-soft-blue: #E8EFFF;
+  --fx-soft-violet: #F1EEFF;
+  --fx-soft-mint: #E4FFF8;
+  --fx-heading: #173B81;
+  --fx-surface: #FFFFFF;
+  --fx-surface-subtle: #F7F9FE;
+  --fx-surface-glass: rgba(255, 255, 255, 0.86);
+  --fx-border: #DCE5F7;
+  --fx-border-strong: #C3D2F0;
+  --fx-text: #273A5C;
+  --fx-muted: #5F7293;
+  --fx-success: #059669;
+  --fx-success-bg: #ECFDF5;
+  --fx-warning: #B45309;
+  --fx-warning-bg: #FFFBEB;
+  --fx-danger: #B91C1C;
+  --fx-danger-bg: #FEF2F2;
+  --fx-shadow-sm: 0 4px 14px rgba(23, 59, 129, 0.06);
+  --fx-shadow-md: 0 14px 36px rgba(36, 89, 217, 0.10);
+  --fx-gradient-brand: linear-gradient(135deg, #2459D9 0%, #8266ED 58%, #0AB7BA 100%);
+  --fx-gradient-btn: linear-gradient(135deg, #2459D9 0%, #5F5CE6 100%);
+  --fx-gradient-soft: linear-gradient(135deg, #E8EFFF 0%, #F1EEFF 52%, #E4FFF8 100%);
+  --fx-radius-sm: 8px;
+  --fx-radius-md: 12px;
+  --fx-radius-lg: 18px;
+  --fx-radius-xl: 24px;
+}
+
+/* Optional secondary dark mode (explicit user toggle only; light Spectrum remains default) */
+[data-theme="dark"] {
+  --fx-heading: #F1F5FF;
+  --fx-surface: #0F172A;
+  --fx-surface-subtle: #111C33;
+  --fx-surface-glass: rgba(15, 23, 42, 0.88);
+  --fx-border: #243352;
+  --fx-border-strong: #32466F;
+  --fx-text: #D7E2F7;
+  --fx-muted: #93A7C9;
+  --fx-soft-blue: #18294D;
+  --fx-soft-violet: #251F47;
+  --fx-soft-mint: #0E3436;
+  --fx-success-bg: #07291E;
+  --fx-warning-bg: #2D1F08;
+  --fx-danger-bg: #311214;
+  --fx-shadow-sm: 0 4px 16px rgba(2, 6, 23, 0.45);
+  --fx-shadow-md: 0 14px 36px rgba(2, 6, 23, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html, body {
+  background: var(--fx-surface-subtle);
+  color: var(--fx-text);
+  font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.fx-spectrum-text {
+  background: var(--fx-gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.fx-hero-bg {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(36, 89, 217, 0.13), transparent 44%),
+    radial-gradient(circle at 86% 14%, rgba(130, 102, 237, 0.15), transparent 42%),
+    radial-gradient(circle at 68% 84%, rgba(10, 183, 186, 0.13), transparent 44%),
+    linear-gradient(180deg, #F8FAFF 0%, #FFFFFF 100%);
+}
+
+[data-theme="dark"] .fx-hero-bg {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(36, 89, 217, 0.25), transparent 46%),
+    radial-gradient(circle at 86% 14%, rgba(130, 102, 237, 0.22), transparent 42%),
+    linear-gradient(180deg, #0B1224 0%, #0F172A 100%);
+}
+
+.fx-card {
+  background: var(--fx-surface);
+  border: 1px solid var(--fx-border);
+  border-radius: var(--fx-radius-lg);
+  box-shadow: var(--fx-shadow-sm);
+}
+
+.fx-glass {
+  background: var(--fx-surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--fx-border);
+}
+
+.fx-focus-ring:focus-visible {
+  outline: 2px solid var(--fx-royal);
+  outline-offset: 2px;
+}
+
+.fx-btn-primary {
+  background: var(--fx-gradient-btn);
+  color: #FFFFFF;
+  box-shadow: 0 6px 18px rgba(36, 89, 217, 0.24);
+  transition: transform 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
+}
+
+.fx-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(36, 89, 217, 0.30);
+}
+
+.fx-btn-primary:disabled {
+  opacity: 0.6;
+  transform: none;
+}
+
+.fx-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: var(--fx-royal);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 0 0 10px 0;
+  font-weight: 600;
+}
+
+.fx-skip-link:focus {
+  left: 0;
+}
