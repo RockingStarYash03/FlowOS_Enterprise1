@@ -1,32 +1,38 @@
 # FlowOS Enterprise
 
-A unified, light-first (**FlowOS Spectrum**) enterprise platform for quantitative machine learning research, data intelligence, mandatory MFA identity management, multi-organization RBAC, and fail-closed model governance.
+A unified, light-first (**FlowOS Spectrum Aurora**) enterprise platform for quantitative machine learning research, data intelligence, mandatory MFA identity management, multi-organization RBAC, and fail-closed model governance.
 
 > **Governance Boundary:** Local loopback research and demonstration environment only (`SHADOW_ONLY`, `production_eligible=false`, `live_weight=0.0`, `pit_certified=false`, `trading_execution_enabled=false`, `outcomes_exposed=false`). Existing FlowOS V3 production systems and Phase 30 repositories remain completely untouched.
 
 ## What's Inside
 
-- **25-Page Corporate Website** — Product, research books (Growth, Value, Russell 2000), governance, methodology, security center, API docs, live `/status`, and SQLite-backed `/request-demo` with multi-column mega menus.
+- **Multi-page Corporate Website** — Product, research books (Growth, Value, Russell 2000), governance, methodology, security center, API docs, live `/status`, and SQLite-backed `/request-demo` with multi-column mega menus.
 - **Defense-in-Depth Auth & Mandatory MFA** — Account signup → Email verification (`LOCAL_TESTING_MAIL_SINK` or optional Keycloak/Mailpit) → TOTP MFA (QR SVG, Fernet encryption, replay window protection, 10 Argon2id recovery codes) + WebAuthn passkeys → Organization approval → Workspace access.
 - **8-Role Multi-Tenant RBAC** — `platform_admin`, `org_admin`, `ml_engineer`, `quant_researcher`, `data_engineer`, `risk_analyst`, `compliance_officer`, `enterprise_viewer` enforced server-side. Even `platform_admin` receives `403 GOVERNANCE_LOCKED` on forbidden promotion, trading, or sealed-outcome actions.
-- **10 Enterprise Dashboard Workspaces** — Executive Overview, Quantitative Intelligence (with persistent watchlists), Machine Learning Studio (TanStack Table + bounded inference), Experiment Intelligence, Data Intelligence (`ACQ-01..04`), Risk & Governance, MLOps Command Center, Independent Validation Center (`0/120` mature), Research Reports Center, and Enterprise Administration.
+- **11 Enterprise Dashboard Workspaces** — Executive Overview, Quantitative Intelligence (with persistent watchlists), Machine Learning Studio (TanStack Table + bounded inference), Experiment Intelligence, Data Intelligence (`ACQ-01..04`), Risk & Governance, MLOps Command Center, Independent Validation Center (`0/120` mature), Research Reports Center, Membership & Access, and Enterprise Administration.
 - **Same-Origin First-Party BFF Proxy** — Keeps session cookies strictly first-party (`127.0.0.1:3100`) and prevents backend V4 tokens from ever reaching client JavaScript.
 
 ## Spectrum Premium UI upgrade
 
 The premium light-first experience adds a dedicated membership/pricing page with monthly/yearly plan inquiries, refreshed corporate and product pages, a permission-aware executive overview, a real Data Intelligence route, schema-driven model inference, and improved organization/session cache isolation. Membership tiers are proposals only; no paid checkout, automatic entitlement or public rollout is enabled. All Phase 30 research/governance boundaries remain unchanged.
 
+## Spectrum Aurora enterprise architecture upgrade
+
+Bright product-led experience with original glass architecture artwork, a live interactive product explorer, dedicated role-based solution pages, a public architecture view, a pricing comparison matrix, grouped workspace navigation, and a protected membership inquiry workspace. The inquiry workflow is stored in SQLite, with one submitted inquiry per organization, authorized review/withdrawal and atomic audit events. Billing is deliberately disabled. Public visitors request demos; authorized org managers submit and track membership inquiries. A reviewed inquiry does **not** change access, permissions, model governance or payment state.
+
+Read the [end-to-end system design](docs/architecture/FLOWOS_ENTERPRISE_SYSTEM_DESIGN.md) for current service boundaries, tenant invariants, API contracts, threat model, future deployment and billing design, SLO targets, and release gates. See the [Aurora validation report](docs/architecture/AURORA_VALIDATION_REPORT.md) for verification and limitations.
+
 ## Architecture
 
 ```text
 FlowOS_Enterprise/
 ├── apps/
-│   ├── website/          # Next.js 16.5.3 App Router (52 pages generated in premium build) + BFF proxy
+│   ├── website/          # Next.js 16.5.3 App Router (57 static pages generated in Aurora build) + BFF proxy
 │   └── enterprise-api/   # FastAPI identity, MFA, RBAC, audit & V4 read-only proxy
 ├── packages/             # @flowos/{design-system,ui,charts,api-client,auth,permissions,validation,shared-types}
 ├── services/identity/    # Optional Keycloak OIDC + Mailpit local compose stack
 ├── infrastructure/       # Dockerfiles, compose template & future prod blueprint
-├── database/migrations/  # Isolated SQLite schema (001_initial.sql, 16 tables)
+├── database/migrations/  # Isolated SQLite schema (versioned additive migrations 001 and 002)
 ├── scripts/              # init_db.py, seed_demo.py, start/stop/health_check.ps1
 ├── tests/                # unit (TS), integration & security (pytest), e2e (Playwright)
 └── docs/                 # 17 engineering/security/acceptance reports + screenshots

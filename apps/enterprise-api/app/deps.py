@@ -116,9 +116,16 @@ def load_session_optional(request: Request) -> SessionContext | None:
             ).fetchall()
         ]
 
-    active_org_id = row["active_org_id"]
+        selected_org_exists = bool(row["active_org_id"] and conn.execute(
+            "SELECT 1 FROM organizations WHERE org_id=?", (row["active_org_id"],)
+        ).fetchone())
+
+    active_org_id = row["active_org_id"] if selected_org_exists else None
     active_mem = next((m for m in mems if m["org_id"] == active_org_id), None)
-    if active_mem is None and mems:
+    # A platform administrator may inspect an explicitly selected existing tenant
+    # without holding a tenant membership. Do not silently switch to another org.
+    selected_admin_org = bool(row["is_platform_admin"]) and selected_org_exists
+    if active_mem is None and mems and not selected_admin_org:
         active_mem = next((m for m in mems if m["status"] == "active"), mems[0])
         active_org_id = active_mem["org_id"]
 

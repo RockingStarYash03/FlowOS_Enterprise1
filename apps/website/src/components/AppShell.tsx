@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Database,
+  CreditCard,
   FileText,
   FlaskConical,
   LayoutDashboard,
@@ -38,6 +39,7 @@ const NAV_ITEMS = [
   { href: "/app/mlops", permission: "mlops:read", label: "MLOps Command Center", short: "MLOps", icon: Activity },
   { href: "/app/validation", permission: "validation:read", label: "Independent Validation", short: "Validation", icon: Target },
   { href: "/app/reports", permission: "reports:read", label: "Research Reports Center", short: "Reports", icon: FileText },
+  { href: "/app/membership", permission: "org:manage", label: "Membership & access", short: "Membership", icon: CreditCard },
   { href: "/app/admin", permission: "", label: "Enterprise Admin", short: "Admin", icon: Settings },
 ];
 
@@ -97,6 +99,15 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
     enabled: session.authenticated && session.required_step === "ready",
   });
   const unread = (notifsQuery.data?.items ?? []).filter((n) => !n.is_read).length;
+  const allOrgs=useQuery({
+    queryKey:["enterprise-admin-orgs",session.user?.user_id],
+    queryFn:()=>apiGet<{items:{org_id:string;name:string}[]}>("/api/enterprise/orgs"),
+    enabled:session.required_step==="ready"&&Boolean(session.user?.is_platform_admin),retry:false,
+  });
+  const orgOptions=session.user?.is_platform_admin&&allOrgs.isSuccess
+    ?allOrgs.data.items.map(o=>({org_id:o.org_id,org_name:o.name}))
+    :session.memberships.filter(m=>m.status==="active");
+
 
   const markRead = async (id: string) => {
     try {
@@ -149,8 +160,15 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
       </div>
 
       <nav className="sp-dashboard-nav flex-1 overflow-y-auto p-3 space-y-1" aria-label="Workspace navigation">
-        {(isMobile || !collapsed) && <div className="sp-nav-label">Research workspaces</div>}
-        {availableNav.map((item) => {
+        {[
+          {name:"Workspace",paths:["/app","/app/quant","/app/studio","/app/experiments","/app/data"]},
+          {name:"Trust & operations",paths:["/app/risk","/app/mlops","/app/validation","/app/reports"]},
+          {name:"Organization",paths:["/app/membership","/app/admin"]},
+        ].map(group=>{
+          const items=availableNav.filter(item=>group.paths.includes(item.href));
+          return items.length>0&&<section key={group.name} className="aurora-nav-group">
+            {(isMobile || !collapsed) && <div className="sp-nav-label">{group.name}</div>}
+            {items.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
           return (
@@ -158,6 +176,7 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
               key={item.href}
               href={item.href}
               title={!isMobile && collapsed ? item.label : undefined}
+              aria-current={active?"page":undefined}
               className={`fx-focus-ring flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                 active ? "shadow-xs font-semibold" : "hover:bg-[#E8EFFF]/65"
               }`}
@@ -170,6 +189,8 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
               {(isMobile || !collapsed) && <span className="truncate">{item.short === "Overview" ? "Executive Overview" : item.label}</span>}
             </Link>
           );
+            })}
+          </section>
         })}
       </nav>
 
@@ -255,7 +276,7 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
             </button>
 
             {/* Organization Switcher */}
-            {session.memberships.length > 0 && (
+            {orgOptions.length > 0 && (
               <select
                 aria-label="Switch active organization"
                 value={session.active_org_id ?? ""}
@@ -263,7 +284,7 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
                 className="fx-focus-ring max-w-[160px] rounded-xl border px-2.5 py-1.5 text-xs font-semibold truncate"
                 style={{ background: "var(--fx-surface)", borderColor: "var(--fx-border)", color: "var(--fx-heading)" }}
               >
-                {session.memberships.filter(m=>m.status==="active").map((m) => (
+                {orgOptions.map((m) => (
                   <option key={m.org_id} value={m.org_id}>
                     {m.org_name}
                   </option>
@@ -288,7 +309,7 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
                 )}
               </button>
               {notifOpen && (
-                <div className="fx-card absolute right-0 top-11 z-40 w-80 max-w-[90vw] p-3 shadow-xl">
+                <div className="fx-card absolute right-0 top-11 z-40 w-80 max-w-[calc(100vw-1.5rem)] p-3 shadow-xl">
                   <div className="mb-2 flex items-center justify-between text-xs font-bold" style={{ color: "var(--fx-heading)" }}>
                     <span>Notifications</span>
                     <button type="button" onClick={() => setNotifOpen(false)} className="text-[11px] font-medium" style={{ color: "var(--fx-muted)" }}>Close</button>

@@ -134,3 +134,54 @@ def test_progressive_lockout_and_redaction(sec_app):
         finally:
             os.environ.pop("ENTERPRISE_API_HOST", None)
     assert "sk-secret" not in redact_text("token=Bearer eyJhbGciOiJIUzI1NiJ9.abcdef")
+
+
+def test_membership_inquiry_auth_tenant_state_and_audit(sec_app):
+    """No plan request can grant rights; only an active manager and platform review."""
+    anon = TestClient(sec_app)
+    base = "/api/enterprise/membership"
+    assert anon.get(base + "/catalog").json()["billing_enabled"] is False
+    assert anon.get(base + "/requests").status_code == 401
+
+    viewer, viewer_csrf = _login_mfa(sec_app, "viewer@flowos.local")
+    assert viewer.get(base + "/requests").status_code == 403
+    assert viewer.post(base + "/requests", json={"plan":"enterprise","cycle":"annual"}, headers={"X-FlowOS-CSRF":viewer_csrf}).status_code == 403
+
+    owner, csrf = _login_mfa(sec_app, "other@flowos.local")
+    headers = {"X-FlowOS-CSRF":csrf}
+    body = {"plan":"enterprise","cycle":"annual"}
+    assert owner.get(base + "/requests").json()["items"] == []
+    assert owner.post(base + "/requests", json=body).status_code == 403
+    assert owner.post(base + "/requests", json={**body,"org_id":"org_a"}, headers=headers).status_code == 422
+    assert owner.post(base + "/requests", json={**body,"plan":"fake"}, headers=headers).status_code == 422
+    created = owner.post(base + "/requests", json=body, headers=headers)
+    assert created.status_code == 201, created.text
+    inquiry = created.json()["inquiry_id"]
+    assert created.json()["billing_enabled"] is False
+    assert owner.post(base + "/requests", json=body, headers=headers).status_code == 409
+    assert owner.patch(base + "/requests/" + inquiry, json={"status":"reviewed"}, headers=headers).status_code == 403
+
+    admin, admin_csrf = _login_mfa(sec_app, "padmin@flowos.local")
+    ah = {"X-FlowOS-CSRF":admin_csrf}
+    assert admin.get(base + "/requests").json()["items"] == []
+    assert admin.patch(base + "/requests/" + inquiry, json={"status":"reviewed"}, headers=ah).status_code == 404
+    switched = admin.post("/api/enterprise/orgs/switch",json={"org_id":"org_b"},headers=ah)
+    assert switched.status_code == 200, switched.text
+    listing = admin.get(base + "/requests").json()
+    assert listing["can_review"] is True
+    assert listing["items"][0]["inquiry_id"] == inquiry
+    assert admin.patch(base + "/requests/" + inquiry, json={"status":"reviewed"}, headers=ah).status_code == 200
+    assert admin.patch(base + "/requests/" + inquiry, json={"status":"declined"}, headers=ah).status_code == 409
+    assert owner.get(base + "/requests").json()["items"][0]["status"] == "reviewed"
+
+    next_inquiry = owner.post(base + "/requests", json={"plan":"professional","cycle":"monthly"}, headers=headers).json()["inquiry_id"]
+    assert owner.patch(base+"/requests/"+next_inquiry,json={"status":"withdrawn"},headers=headers).status_code == 200
+    assert owner.patch(base+"/requests/"+next_inquiry,json={"status":"withdrawn"},headers=headers).status_code == 409
+    denied = owner.post(base+"/requests",json={"plan":"custom","cycle":"annual","billing_enabled":True},headers=headers)
+    assert denied.status_code == 422
+    with sec_app.state.db.connect() as conn:
+        events=conn.execute("SELECT action FROM audit_events WHERE resource=? ORDER BY created_at_utc", ("inquiry:"+inquiry,)).fetchall()
+        assert [r["action"] for r in events] == ["membership:submitted","membership:reviewed"]
+        assert conn.execute("SELECT role,status FROM memberships WHERE user_id='u_other'").fetchone()[:] == ("org_admin","active")
+        assert conn.execute("SELECT version FROM schema_migrations WHERE version=2").fetchone()
+    assert owner.get("/api/enterprise/auth/me").json()["governance"]["policy"] == "SHADOW_ONLY"

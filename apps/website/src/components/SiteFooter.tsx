@@ -7,6 +7,7 @@ const FOOTER_GROUPS = [
     title: "Platform",
     links: [
       ["Platform Overview", "/platform"],
+      ["System Architecture", "/architecture"],
       ["ML Intelligence", "/ml-intelligence"],
       ["Data Intelligence", "/data-intelligence"],
       ["MLOps & Monitoring", "/mlops-monitoring"],
@@ -33,6 +34,9 @@ const FOOTER_GROUPS = [
       ["Resource Center", "/resources"],
       ["Release Notes", "/releases"],
       ["Enterprise Solutions", "/enterprise-solutions"],
+      ["Research Teams", "/solutions/research-teams"],
+      ["ML Engineering", "/solutions/ml-engineering"],
+      ["Risk & Compliance", "/solutions/risk-compliance"],
       ["Membership Plans", "/pricing"],
       ["Security & Trust", "/security"],
     ],

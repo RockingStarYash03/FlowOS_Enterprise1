@@ -49,6 +49,14 @@ class EnterpriseDB:
                     "INSERT INTO schema_migrations (version, applied_at_utc, description) VALUES (1, ?, ?)",
                     (utc_now_iso(), "Initial FlowOS Enterprise schema (identity, MFA, WebAuthn, orgs, RBAC, audit)"),
                 )
+        # Additive, idempotent migration. Record the version only after all DDL succeeds.
+        second = self.migration_sql_path.with_name("002_membership_inquiries.sql")
+        with self.connect() as conn:
+            conn.executescript(second.read_text(encoding="utf-8"))
+            conn.execute(
+                "INSERT OR IGNORE INTO schema_migrations (version, applied_at_utc, description) VALUES (2, ?, ?)",
+                (utc_now_iso(), "Organization membership inquiry lifecycle (no billing or entitlement activation)"),
+            )
 
     def health_check(self) -> dict[str, object]:
         with self.connect() as conn:

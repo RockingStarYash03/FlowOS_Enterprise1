@@ -20,6 +20,7 @@ export const MEGA_MENUS: { id: "product" | "research" | "enterprise"; label: str
         heading: "Core Capabilities",
         links: [
           { href: "/platform", title: "Platform Overview", description: "Unified research, governance, and serving architecture." },
+          { href: "/architecture", title: "System Architecture", description: "Service boundaries, identity and deployment roadmap." },
           { href: "/ml-intelligence", title: "ML Intelligence", description: "Model registry, cards, calibration, and research inference." },
           { href: "/data-intelligence", title: "Data Intelligence", description: "Dataset lineage, freshness monitors, and PIT blocker tracking." },
           { href: "/mlops-monitoring", title: "MLOps & Monitoring", description: "Drift alerts, recovery controls, incidents, and telemetry." },
@@ -68,6 +69,9 @@ export const MEGA_MENUS: { id: "product" | "research" | "enterprise"; label: str
         heading: "Solutions & Company",
         links: [
           { href: "/enterprise-solutions", title: "Enterprise Solutions", description: "Multi-org RBAC, SSO-ready OIDC, and audit workflows." },
+          { href: "/solutions/research-teams", title: "Research Teams", description: "Quantitative evidence and research watchlists." },
+          { href: "/solutions/ml-engineering", title: "ML Engineering", description: "Model registry and inference workflows." },
+          { href: "/solutions/risk-compliance", title: "Risk & Compliance", description: "Review governance and security evidence." },
           { href: "/docs", title: "Product Documentation", description: "Guides for researchers, engineers, and compliance officers." },
           { href: "/about", title: "About FlowOS", description: "Design principles and scientific honesty mandate." },
           { href: "/faq", title: "FAQ", description: "Clear answers on scope, PIT status, and local deployment." },

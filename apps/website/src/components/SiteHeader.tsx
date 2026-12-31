@@ -123,7 +123,7 @@ export function SiteHeader() {
       {/* Desktop Mega Menu Panel */}
       {openMenu && (
         <div
-          className="hidden border-t shadow-xl lg:block"
+          className="hidden border-t shadow-xl lg:block max-h-[calc(100vh-76px)] overflow-y-auto"
           style={{ background: "var(--fx-surface)", borderColor: "var(--fx-border)" }}
         >
           <div className="mx-auto grid max-w-5xl grid-cols-2 gap-8 px-8 py-6">

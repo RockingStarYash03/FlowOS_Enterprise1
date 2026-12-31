@@ -122,9 +122,10 @@ def build_orgs_router() -> APIRouter:
         db: EnterpriseDB = request.app.state.db
         denied = False
         with db.connect() as conn:
-            ok = ctx.is_platform_admin or bool(
+            exists = bool(conn.execute("SELECT 1 FROM organizations WHERE org_id=?", (body.org_id,)).fetchone())
+            ok = exists and (ctx.is_platform_admin or bool(
                 conn.execute("SELECT 1 FROM memberships WHERE org_id = ? AND user_id = ? AND status = 'active'", (body.org_id, ctx.user_id)).fetchone()
-            )
+            ))
             if not ok:
                 denied = True
             else:
