@@ -1,0 +1,25 @@
+FROM python:3.13-slim
+
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    FLOWOS_ENTERPRISE_CONTAINER_BRIDGE=1 \
+    ENTERPRISE_API_HOST=0.0.0.0 \
+    ENTERPRISE_API_PORT=8144
+
+COPY apps/enterprise-api/requirements.txt ./requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt && pip uninstall -y pip
+
+COPY database/migrations ./database/migrations
+COPY apps/enterprise-api/app ./apps/enterprise-api/app
+
+RUN useradd --create-home --uid 10001 flowos && mkdir -p /data && chown -R flowos:flowos /data /app
+USER flowos
+ENV ENTERPRISE_DB_PATH=/data/enterprise.sqlite3 \
+    EMAIL_OUTBOX_DIR=/data/mail_outbox
+
+EXPOSE 8144
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8144/healthz', timeout=3)"
+
+CMD ["uvicorn", "apps.enterprise-api.app.main:app", "--host", "0.0.0.0", "--port", "8144"]

@@ -1,0 +1,46 @@
+{
+  "realm": "flowos-enterprise",
+  "enabled": true,
+  "displayName": "FlowOS Enterprise (Local Research)",
+  "registrationAllowed": true,
+  "verifyEmail": true,
+  "loginWithEmailAllowed": true,
+  "resetPasswordAllowed": true,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "smtpServer": {
+    "host": "mailpit",
+    "port": "1025",
+    "from": "noreply@flowos.local"
+  },
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyDigits": 6,
+  "otpPolicyPeriod": 30,
+  "roles": {
+    "realm": [
+      { "name": "platform_admin" },
+      { "name": "org_admin" },
+      { "name": "ml_engineer" },
+      { "name": "quant_researcher" },
+      { "name": "data_engineer" },
+      { "name": "risk_analyst" },
+      { "name": "compliance_officer" },
+      { "name": "enterprise_viewer" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "flowos-enterprise-api",
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://127.0.0.1:3100/*"],
+      "webOrigins": ["http://127.0.0.1:3100"],
+      "protocol": "openid-connect",
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ]
+}

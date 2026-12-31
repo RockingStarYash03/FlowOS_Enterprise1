@@ -1,0 +1,42 @@
+services:
+  enterprise-api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.api
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - enterprise_data:/data
+    environment:
+      AUTH_MODE: local_identity
+      LOCAL_DEV_MAILBOX: "true"
+      ENTERPRISE_WEB_URL: http://127.0.0.1:3100
+      FLOWOS_V4_URL: ""
+    ports:
+      - "127.0.0.1:8144:8144"
+    mem_limit: 512m
+    cpus: 1.0
+    security_opt:
+      - no-new-privileges:true
+
+  enterprise-web:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.web
+    restart: unless-stopped
+    depends_on:
+      enterprise-api:
+        condition: service_healthy
+    environment:
+      ENTERPRISE_API_URL: http://enterprise-api:8144
+    ports:
+      - "127.0.0.1:3100:3100"
+    mem_limit: 768m
+    cpus: 1.0
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  enterprise_data:
