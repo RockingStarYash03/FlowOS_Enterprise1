@@ -28,6 +28,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         },
       })
   );
+  const onScopeChange = useCallback(()=>{void queryClient.cancelQueries();queryClient.clear();},[queryClient]);
   const [theme, setThemeState] = useState<Theme>("light");
 
   useEffect(() => {
@@ -61,7 +62,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
       <QueryClientProvider client={queryClient}>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider onScopeChange={onScopeChange}>{children}</AuthProvider>
       </QueryClientProvider>
     </ThemeContext.Provider>
   );

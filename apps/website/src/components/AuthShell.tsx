@@ -26,10 +26,10 @@ export function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+    <div className="sp-auth-shell min-h-screen grid grid-cols-1 lg:grid-cols-12">
       {/* Left Spectrum Brand Column */}
       <aside
-        className="hidden lg:col-span-5 lg:flex lg:flex-col lg:justify-between p-10 border-r"
+        className="sp-auth-aside hidden lg:col-span-5 lg:flex lg:flex-col lg:justify-between p-10 border-r"
         style={{ background: "var(--fx-gradient-soft)", borderColor: "var(--fx-border)" }}
       >
         <div className="flex items-center justify-between">
@@ -42,13 +42,13 @@ export function AuthShell({
         <div className="space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold" style={{ background: "var(--fx-surface)", color: "var(--fx-royal)" }}>
             <Sparkles className="h-3.5 w-3.5" />
-            Mandatory Defense-in-Depth Onboarding
+            Secure access to FlowOS
           </div>
           <h2 className="text-3xl font-extrabold tracking-tight" style={{ color: "var(--fx-heading)", lineHeight: 1.15 }}>
-            Verified identity before any research data is unlocked.
+            Your research journey begins securely.
           </h2>
           <p className="text-sm leading-relaxed" style={{ color: "var(--fx-text)" }}>
-            Every protected FlowOS Enterprise endpoint independently checks session cookie integrity, verified email status, authenticator MFA evidence, active organization membership, and least-privilege RBAC.
+            Verify your identity, protect your account with multi-factor authentication, and access authorized research workspaces.
           </p>
 
           <div className="space-y-2.5 pt-2">
@@ -108,7 +108,7 @@ export function AuthShell({
         </div>
 
         <div className="mx-auto my-8 w-full max-w-md">
-          <div className="fx-card p-6 sm:p-8">
+          <div className="sp-auth-card fx-card p-6 sm:p-8">
             <h1 className="text-2xl font-extrabold tracking-tight" style={{ color: "var(--fx-heading)" }}>
               {title}
             </h1>

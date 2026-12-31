@@ -1,0 +1,21 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowRight, CheckCircle2, CircleHelp } from "lucide-react";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+
+const plans = [
+  {id:"free", name:"Free", subtitle:"For exploring the research platform.", tone:"blue", price:"Free access", items:["Platform documentation","Request access to research workspace","Verified account and mandatory MFA","Research governance restrictions"], action:"Request access"},
+  {id:"professional", name:"Professional", subtitle:"For individual quantitative researchers.", tone:"violet", price:"Pricing on request", items:["Planned advanced research analytics","Model registry and comparison workflows","Personal saved views and watchlists","Protected research inference"], action:"Request plan details"},
+  {id:"enterprise", name:"Enterprise", subtitle:"For research teams and organizations.", tone:"mint", price:"Pricing on request", items:["Planned team workspaces","Organization administration and RBAC","Governance and audit workflows","MLOps and research monitoring"], action:"Discuss enterprise"},
+  {id:"custom", name:"Custom", subtitle:"For institutional requirements.", tone:"blue", price:"Custom quote", items:["Integration planning","Identity and access requirements","Operational and security review","Tailored implementation scope"], action:"Contact us"},
+] as const;
+export default function PricingPage(){
+  const [cycle,setCycle]=useState<"monthly"|"annual">("monthly");
+  return <div className="sp-marketing"><SiteHeader/><main id="main-content"><section className="sp-pricing-hero"><div className="sp-wrap"><span className="sp-kicker">FlowOS membership</span><h1>Find the right workspace<br/>for your research.</h1><p>Planned membership options for individuals, teams and institutions. Compare the proposed scope and request access or a custom quotation.</p><div className="sp-cycle" role="group" aria-label="Billing interval">{(["monthly","annual"] as const).map(v=><button key={v} aria-pressed={cycle===v} onClick={()=>setCycle(v)} type="button" className={cycle===v?"active":""}>{v==="monthly"?"Monthly":"Yearly"}</button>)}</div></div></section>
+  <section className="sp-wrap sp-pricing-cards">{plans.map(p=><article key={p.id} className={"sp-price-card sp-tone-"+p.tone}><div className="sp-price-head"><h2>{p.name}</h2><p>{p.subtitle}</p></div><div className="sp-price-amount"><strong>{p.price}</strong><small>{p.id==="free"?"Approval required":p.id==="custom"?"Tailored agreement":cycle==="monthly"?"Proposed monthly membership":"Proposed yearly membership"}</small></div><Link href={p.id==="free"?"/auth/signup":"/request-demo?plan="+p.id+"&cycle="+cycle} className={"sp-btn "+(p.id==="professional"?"sp-btn-primary":"sp-btn-secondary")}>{p.action}<ArrowRight size={16}/></Link><ul className="sp-check-list">{p.items.map(item=><li key={item}><CheckCircle2 size={18}/>{item}</li>)}</ul></article>)}</section>
+  <section className="sp-wrap sp-section"><div className="sp-notice"><CircleHelp size={24}/><div><h2>Research access is not a subscription purchase.</h2><p>Pricing, commercial entitlements, payment processing and billing are not active. All accounts require authorization. No payment, license activation, live trading or production access is offered here.</p></div></div><div className="sp-section-head sp-faq-head"><div><span className="sp-kicker">Membership questions</span><h2>Before you get started.</h2></div></div><div className="sp-faq-list">{[{q:"When will subscription billing be activated?",a:"Only after commercial pricing, payment processing, security review and deployment approvals are complete."},{q:"Does an account automatically unlock the dashboard?",a:"No. Email verification, MFA and an approved organization membership are required before protected research access."},{q:"Can FlowOS execute trades?",a:"No. This release is research-only; production eligibility and trading execution are disabled."},{q:"Can an organization request a tailored walkthrough?",a:"Yes. Request a demo to record your organization's requirements in the local environment."}].map(x=><details key={x.q}><summary>{x.q}</summary><p>{x.a}</p></details>)}</div></section>
+  </main><SiteFooter/></div>;
+}

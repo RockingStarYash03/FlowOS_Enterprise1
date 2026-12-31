@@ -33,6 +33,7 @@ const FOOTER_GROUPS = [
       ["Resource Center", "/resources"],
       ["Release Notes", "/releases"],
       ["Enterprise Solutions", "/enterprise-solutions"],
+      ["Membership Plans", "/pricing"],
       ["Security & Trust", "/security"],
     ],
   },

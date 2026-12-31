@@ -12,12 +12,16 @@ A unified, light-first (**FlowOS Spectrum**) enterprise platform for quantitativ
 - **10 Enterprise Dashboard Workspaces** — Executive Overview, Quantitative Intelligence (with persistent watchlists), Machine Learning Studio (TanStack Table + bounded inference), Experiment Intelligence, Data Intelligence (`ACQ-01..04`), Risk & Governance, MLOps Command Center, Independent Validation Center (`0/120` mature), Research Reports Center, and Enterprise Administration.
 - **Same-Origin First-Party BFF Proxy** — Keeps session cookies strictly first-party (`127.0.0.1:3100`) and prevents backend V4 tokens from ever reaching client JavaScript.
 
+## Spectrum Premium UI upgrade
+
+The premium light-first experience adds a dedicated membership/pricing page with monthly/yearly plan inquiries, refreshed corporate and product pages, a permission-aware executive overview, a real Data Intelligence route, schema-driven model inference, and improved organization/session cache isolation. Membership tiers are proposals only; no paid checkout, automatic entitlement or public rollout is enabled. All Phase 30 research/governance boundaries remain unchanged.
+
 ## Architecture
 
 ```text
 FlowOS_Enterprise/
 ├── apps/
-│   ├── website/          # Next.js 16.5.3 App Router (51 routes) + BFF proxy
+│   ├── website/          # Next.js 16.5.3 App Router (52 pages generated in premium build) + BFF proxy
 │   └── enterprise-api/   # FastAPI identity, MFA, RBAC, audit & V4 read-only proxy
 ├── packages/             # @flowos/{design-system,ui,charts,api-client,auth,permissions,validation,shared-types}
 ├── services/identity/    # Optional Keycloak OIDC + Mailpit local compose stack
@@ -45,7 +49,7 @@ apps\enterprise-api\.venv\Scripts\python.exe -m pip install -r apps\enterprise-a
 
 Stop cleanly with `.\scripts\stop_enterprise.ps1`. See [`docs/LOCAL_INSTALLATION_GUIDE.md`](docs/LOCAL_INSTALLATION_GUIDE.md) and [`docs/STAKEHOLDER_DEMO_GUIDE.md`](docs/STAKEHOLDER_DEMO_GUIDE.md) for optional admin seeding and walkthrough instructions.
 
-## Verified Checks
+## Baseline Phase 31 checks (historical evidence)
 
 - `npm run test:unit`: **6 / 6 passed**
 - `npm run typecheck`: **0 errors**

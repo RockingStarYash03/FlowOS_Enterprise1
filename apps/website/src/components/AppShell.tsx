@@ -29,16 +29,16 @@ import { useAuth } from "@flowos/auth";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV_ITEMS = [
-  { href: "/app", label: "Executive Overview", short: "Overview", icon: LayoutDashboard },
-  { href: "/app/quant", label: "Quantitative Intelligence", short: "Quant", icon: TrendingUp },
-  { href: "/app/studio", label: "Machine Learning Studio", short: "ML Studio", icon: FlaskConical },
-  { href: "/app/experiments", label: "Experiment Intelligence", short: "Experiments", icon: BarChart3 },
-  { href: "/app/data", label: "Data Intelligence", short: "Data", icon: Database },
-  { href: "/app/risk", label: "Risk & Governance", short: "Governance", icon: ShieldCheck },
-  { href: "/app/mlops", label: "MLOps Command Center", short: "MLOps", icon: Activity },
-  { href: "/app/validation", label: "Independent Validation", short: "Validation", icon: Target },
-  { href: "/app/reports", label: "Research Reports Center", short: "Reports", icon: FileText },
-  { href: "/app/admin", label: "Enterprise Admin", short: "Admin", icon: Settings },
+  { href: "/app", permission: "workspace:read", label: "Executive Overview", short: "Overview", icon: LayoutDashboard },
+  { href: "/app/quant", permission: "research:read", label: "Quantitative Intelligence", short: "Quant", icon: TrendingUp },
+  { href: "/app/studio", permission: "models:read", label: "Machine Learning Studio", short: "ML Studio", icon: FlaskConical },
+  { href: "/app/experiments", permission: "experiments:read", label: "Experiment Intelligence", short: "Experiments", icon: BarChart3 },
+  { href: "/app/data", permission: "data:read", label: "Data Intelligence", short: "Data", icon: Database },
+  { href: "/app/risk", permission: "risk:read", label: "Risk & Governance", short: "Governance", icon: ShieldCheck },
+  { href: "/app/mlops", permission: "mlops:read", label: "MLOps Command Center", short: "MLOps", icon: Activity },
+  { href: "/app/validation", permission: "validation:read", label: "Independent Validation", short: "Validation", icon: Target },
+  { href: "/app/reports", permission: "reports:read", label: "Research Reports Center", short: "Reports", icon: FileText },
+  { href: "/app/admin", permission: "", label: "Enterprise Admin", short: "Admin", icon: Settings },
 ];
 
 const COMMAND_ITEMS: CommandItem[] = [
@@ -123,6 +123,7 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
   }
 
   const activeNav = NAV_ITEMS.find((n) => n.href === pathname);
+  const availableNav = NAV_ITEMS.filter(n => !n.permission || session.permissions.includes(n.permission));
 
   const SidebarBody = ({ isMobile = false }: { isMobile?: boolean }) => (
     <div className="flex h-full flex-col">
@@ -147,8 +148,9 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
         )}
       </div>
 
-      <nav className="flex-1 overflow-y-auto p-3 space-y-1" aria-label="Workspace navigation">
-        {NAV_ITEMS.map((item) => {
+      <nav className="sp-dashboard-nav flex-1 overflow-y-auto p-3 space-y-1" aria-label="Workspace navigation">
+        {(isMobile || !collapsed) && <div className="sp-nav-label">Research workspaces</div>}
+        {availableNav.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
           return (
@@ -195,10 +197,10 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
   );
 
   return (
-    <div className="min-h-screen flex" style={{ background: "var(--fx-surface-subtle)" }}>
+    <div className="sp-app-shell min-h-screen flex" style={{ background: "var(--fx-surface-subtle)" }}>
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 border-r sticky top-0 h-screen transition-all ${collapsed ? "w-[74px]" : "w-64"}`}
+        className={`sp-app-sidebar hidden lg:flex flex-col shrink-0 border-r sticky top-0 h-screen transition-all ${collapsed ? "w-[74px]" : "w-64"}`}
         style={{ background: "var(--fx-surface)", borderColor: "var(--fx-border)" }}
       >
         <SidebarBody />
@@ -217,7 +219,7 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header
-          className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b px-4 sm:px-6 backdrop-blur-md"
+          className="sp-app-header sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b px-4 sm:px-6 backdrop-blur-md"
           style={{ background: "var(--fx-surface-glass)", borderColor: "var(--fx-border)" }}
         >
           <div className="flex min-w-0 items-center gap-3">
@@ -261,7 +263,7 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
                 className="fx-focus-ring max-w-[160px] rounded-xl border px-2.5 py-1.5 text-xs font-semibold truncate"
                 style={{ background: "var(--fx-surface)", borderColor: "var(--fx-border)", color: "var(--fx-heading)" }}
               >
-                {session.memberships.map((m) => (
+                {session.memberships.filter(m=>m.status==="active").map((m) => (
                   <option key={m.org_id} value={m.org_id}>
                     {m.org_name}
                   </option>
@@ -331,7 +333,7 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
           </div>
         </header>
 
-        <main id="main-content" className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6 lg:p-8 space-y-6">
+        <main id="main-content" className="mx-auto w-full max-w-[1600px] flex-1 p-4 sm:p-6 lg:p-8 space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl" style={{ color: "var(--fx-heading)" }}>
@@ -352,7 +354,7 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
         </main>
       </div>
 
-      <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} items={COMMAND_ITEMS} />
+      <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} items={COMMAND_ITEMS.filter(item => !item.href?.startsWith("/app") || availableNav.some(n => item.href === n.href || item.href?.startsWith(n.href + "?")))} />
     </div>
   );
 }

@@ -19,7 +19,7 @@ __pycache__/
 *.pem
 *.key
 *.crt
-data/
+/data/
 logs/
 runtime/
 mail_outbox/

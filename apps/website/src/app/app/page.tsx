@@ -1,149 +1,46 @@
 "use client";
-
 import React from "react";
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, RefreshCw } from "lucide-react";
-import { Badge, Button, Callout, Card, Skeleton } from "@flowos/ui";
-import { BarMetricChart, ProgressRing } from "@flowos/charts";
-import { apiGet } from "@flowos/api-client";
-import { AppShell } from "@/components/AppShell";
+import {useQuery} from "@tanstack/react-query";
+import {Activity, ArrowRight, BarChart3, Database, FlaskConical, RefreshCw, ShieldCheck, Target, Layers, FileText} from "lucide-react";
+import {Badge, Button, Card, Callout, Skeleton} from "@flowos/ui";
+import {apiGet} from "@flowos/api-client";
+import {useAuth} from "@flowos/auth";
+import {AppShell} from "@/components/AppShell";
+import {ProgressRing} from "@flowos/charts";
 
-export default function ExecutiveOverviewPage() {
-  const overview = useQuery({
-    queryKey: ["v4-overview"],
-    queryFn: () => apiGet<Record<string, unknown>>("/api/enterprise/v4/overview"),
-  });
-  const models = useQuery({
-    queryKey: ["v4-models"],
-    queryFn: () => apiGet<{ models?: unknown[]; items?: unknown[] }>("/api/enterprise/v4/models"),
-  });
-  const datasets = useQuery({
-    queryKey: ["v4-datasets"],
-    queryFn: () => apiGet<{ datasets?: unknown[]; items?: unknown[] }>("/api/enterprise/v4/datasets"),
-  });
-  const exps = useQuery({
-    queryKey: ["v4-experiments"],
-    queryFn: () => apiGet<{ experiments?: unknown[]; items?: unknown[] }>("/api/enterprise/v4/experiments"),
-  });
-
-  const prosp = (overview.data?.prospective ?? {}) as Record<string, unknown>;
-  const mature = Number(prosp.mature_untouched_sessions ?? prosp.mature_sessions ?? 0);
-  const target = Number(prosp.required_mature_sessions ?? 120);
-  const captures = Number(prosp.official_captured_sessions ?? prosp.captured_sessions ?? 0);
-  const modelList = (models.data?.models ?? models.data?.items ?? []) as Record<string, unknown>[];
-  const persistedCount = modelList.filter((m) => m.artifact_available || m.artifact_persisted || m.has_artifact).length;
-  const datasetList = (datasets.data?.datasets ?? datasets.data?.items ?? []) as unknown[];
-  const expList = (exps.data?.experiments ?? exps.data?.items ?? []) as unknown[];
-
-  return (
-    <AppShell title="Executive Overview" subtitle="Live operational posture, research inventory, and independent validation progress.">
-      <div className="flex justify-end">
-        <Button variant="secondary" size="sm" onClick={() => { void overview.refetch(); void models.refetch(); }}>
-          <RefreshCw className="h-3.5 w-3.5" /> Refresh live data
-        </Button>
-      </div>
-
-      {overview.isError && (
-        <Callout tone="warning" title="V4 Research Backend Currently Unavailable">
-          {(overview.error as Error)?.message ?? "Could not reach /api/enterprise/v4/overview."} Enterprise identity, RBAC, watchlists, and reports remain available. No placeholder metrics are fabricated.
-        </Callout>
-      )}
-
-      {/* KPI Band */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {overview.isLoading ? (
-          Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-2xl" />)
-        ) : (
-          <>
-            <Card>
-              <div className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--fx-muted)" }}>Registered Models</div>
-              <div className="mt-1.5 text-3xl font-extrabold" style={{ color: "var(--fx-royal)" }}>
-                {models.isSuccess ? modelList.length : "—"}
-              </div>
-              <div className="mt-1 text-xs" style={{ color: "var(--fx-muted)" }}>
-                {models.isSuccess ? `${persistedCount || "Check registry"} persisted artifacts` : "Backend unreachable"}
-              </div>
-            </Card>
-            <Card>
-              <div className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--fx-muted)" }}>Datasets Tracked</div>
-              <div className="mt-1.5 text-3xl font-extrabold" style={{ color: "#6043D6" }}>
-                {datasets.isSuccess ? datasetList.length : "—"}
-              </div>
-              <div className="mt-1 text-xs" style={{ color: "var(--fx-muted)" }}>Read-only lineage catalog</div>
-            </Card>
-            <Card>
-              <div className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--fx-muted)" }}>Experiments</div>
-              <div className="mt-1.5 text-3xl font-extrabold" style={{ color: "#067B7E" }}>
-                {exps.isSuccess ? expList.length : "—"}
-              </div>
-              <div className="mt-1 text-xs" style={{ color: "var(--fx-muted)" }}>Retrospective research log</div>
-            </Card>
-            <Card>
-              <div className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--fx-muted)" }}>Governance Policy</div>
-              <div className="mt-1.5 flex items-center gap-2">
-                <Badge tone="aqua">SHADOW_ONLY</Badge>
-              </div>
-              <div className="mt-2 text-xs" style={{ color: "var(--fx-muted)" }}>live_weight: 0.0 · PIT: false</div>
-            </Card>
-          </>
-        )}
-      </div>
-
-      {/* Validation Ring & Snapshot Chart */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-5 flex flex-col sm:flex-row items-center gap-6">
-          <ProgressRing value={mature} max={target} size={132} label={`${mature}/${target}`} sublabel="Mature" />
-          <div className="space-y-2">
-            <Badge tone="blue">Independent Validation</Badge>
-            <h2 className="text-lg font-bold" style={{ color: "var(--fx-heading)" }}>
-              Untouched Prospective Cohort
-            </h2>
-            <p className="text-xs leading-relaxed" style={{ color: "var(--fx-muted)" }}>
-              Official captured sessions: <strong>{overview.isSuccess ? captures : "—"}</strong>. Sealed outcomes remain locked until {target} mature untouched sessions accumulate.
-            </p>
-            <Link href="/app/validation" className="inline-flex items-center gap-1 text-xs font-semibold" style={{ color: "var(--fx-royal)" }}>
-              Open Validation Center <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </Card>
-
-        <Card className="lg:col-span-7">
-          <div className="mb-3 flex items-center justify-between">
-            <div>
-              <h2 className="text-base font-bold" style={{ color: "var(--fx-heading)" }}>Live Platform Inventory</h2>
-              <p className="text-xs" style={{ color: "var(--fx-muted)" }}>Counts returned directly by authorized V4 endpoints</p>
-            </div>
-            <Link href="/app/studio" className="text-xs font-semibold" style={{ color: "var(--fx-royal)" }}>Inspect Registry →</Link>
-          </div>
-          <BarMetricChart
-            data={[
-              { label: "Models", value: modelList.length, color: "#2459D9" },
-              { label: "Datasets", value: datasetList.length, color: "#8266ED" },
-              { label: "Experiments", value: expList.length, color: "#0AB7BA" },
-              { label: "Captures", value: captures, color: "#4E7FF0" },
-            ]}
-            height={175}
-            ariaLabel="Live FlowOS inventory counts"
-          />
-        </Card>
-      </div>
-
-      {/* Quick Workspaces */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {[
-          { t: "Machine Learning Studio", d: "Search registry, compare cards, run bounded research inference.", h: "/app/studio" },
-          { t: "MLOps Command Center", d: "Inspect drift monitors, incidents, backups, and pipeline recovery.", h: "/app/mlops" },
-          { t: "Enterprise Administration", d: "Approve pending members, manage roles, MFA recovery, and audit logs.", h: "/app/admin" },
-        ].map((q) => (
-          <Link key={q.h} href={q.h}>
-            <Card className="h-full hover:border-[#2459D9]/50 transition">
-              <div className="text-sm font-bold" style={{ color: "var(--fx-heading)" }}>{q.t}</div>
-              <p className="mt-1 text-xs" style={{ color: "var(--fx-muted)" }}>{q.d}</p>
-            </Card>
-          </Link>
-        ))}
-      </div>
-    </AppShell>
-  );
+type Payload=Record<string,unknown>;
+const getTotal=(payload:Payload|undefined,keys:string[]):number|null=>{
+  if(!payload)return null;
+  if(typeof payload.total==="number"&&Number.isFinite(payload.total)&&payload.total>=0)return payload.total;
+  for(const k of keys){const v=payload[k];if(Array.isArray(v))return v.length;}
+  return null;
+};
+const num=(v:unknown)=>typeof v==="number"&&Number.isFinite(v)&&v>=0?v:null;
+function fmt(v:number|null){return v===null?"—":v.toLocaleString();}
+export default function ExecutiveOverviewPage(){
+  const {session}=useAuth();const active=session.required_step==="ready";const org=session.active_org_id;
+  const overview=useQuery({queryKey:["v4-overview",org],queryFn:()=>apiGet<Payload>("/api/enterprise/v4/overview"),enabled:active});
+  const models=useQuery({queryKey:["v4-models",org],queryFn:()=>apiGet<Payload>("/api/enterprise/v4/models"),enabled:active&&session.permissions.includes("models:read")});
+  const data=useQuery({queryKey:["v4-datasets",org],queryFn:()=>apiGet<Payload>("/api/enterprise/v4/datasets"),enabled:active&&session.permissions.includes("data:read")});
+  const experiments=useQuery({queryKey:["v4-experiments",org],queryFn:()=>apiGet<Payload>("/api/enterprise/v4/experiments"),enabled:active&&session.permissions.includes("experiments:read")});
+  const prosp=(overview.data?.prospective??null) as Payload|null;
+  const mature=num(prosp?.mature_untouched_sessions??prosp?.mature_sessions??prosp?.collected_mature_untouched_sessions);
+  const captures=num(prosp?.official_captured_sessions??prosp?.captured_sessions??prosp?.total_entries);
+  const target=num(prosp?.required_mature_sessions)??120;
+  const stats=[{label:"Registered models",v:getTotal(models.data,["items","models"]),icon:FlaskConical,t:"blue",href:"/app/studio",allowed:session.permissions.includes("models:read")},{label:"Datasets",v:getTotal(data.data,["items","datasets"]),icon:Database,t:"violet",href:"/app/data",allowed:session.permissions.includes("data:read")},{label:"Experiments",v:getTotal(experiments.data,["items","experiments"]),icon:BarChart3,t:"mint",href:"/app/experiments",allowed:session.permissions.includes("experiments:read")},{label:"Official captures",v:captures,icon:Target,t:"blue",href:"/app/validation",allowed:session.permissions.includes("validation:read")}];
+  const modules=[{t:"Quantitative Intelligence",d:"Book research and personal watchlists.",p:"research:read",h:"/app/quant",i:BarChart3,tone:"blue"},{t:"Machine Learning Studio",d:"Model versions, evidence and bounded inference.",p:"models:read",h:"/app/studio",i:FlaskConical,tone:"violet"},{t:"Data Intelligence",d:"Provenance and dataset readiness.",p:"data:read",h:"/app/data",i:Database,tone:"mint"},{t:"MLOps Command Center",d:"Health, drift and operational evidence.",p:"mlops:read",h:"/app/mlops",i:Activity,tone:"blue"},{t:"Risk & Governance",d:"Inspect model governance and restrictions.",p:"risk:read",h:"/app/risk",i:ShieldCheck,tone:"violet"},{t:"Research Reports",d:"Review authorized research documentation.",p:"reports:read",h:"/app/reports",i:FileText,tone:"mint"}];
+  const ready=overview.isSuccess;const offline=overview.isError;
+  return <AppShell title="Executive Overview" subtitle="Your unified research, governance and operational command center.">
+    <section className="sp-workspace-hero"><div><span className="sp-kicker">Research workspace</span><h2>Welcome, {session.user?.full_name?.split(" ")[0]||"researcher"}.</h2><p>Explore research evidence and operational health across your authorized organization.</p><div className="sp-workspace-badges"><Badge tone="aqua">SHADOW_ONLY</Badge><Badge tone={ready?"success":offline?"warning":"neutral"}>{ready?"Backend connected":offline?"Backend unavailable":"Checking connection"}</Badge></div></div><Button variant="secondary" size="sm" onClick={()=>{void overview.refetch();if(stats[0].allowed)void models.refetch();if(stats[1].allowed)void data.refetch();if(stats[2].allowed)void experiments.refetch()}}><RefreshCw size={15}/>Refresh live data</Button></section>
+    {offline&&<Callout tone="warning" title="V4 research backend currently unavailable">Connect the authorized V4 backend and its scoped server credentials. Unavailable metrics are displayed as dashes, not fabricated zeros.</Callout>}
+    <div className="sp-dashboard-metrics">{stats.map(s=><div key={s.label} className={"sp-metric sp-tone-"+s.t}><div className="sp-metric-top"><span className="sp-feature-icon"><s.icon size={22}/></span>{s.allowed&&<Link href={s.href} aria-label={"Open "+s.label}><ArrowRight size={18}/></Link>}</div><small>{s.label}</small><strong>{s.allowed?fmt(s.v):"—"}</strong><p>{!s.allowed?"Restricted by role":s.v===null?"Live evidence unavailable":"From current research API"}</p></div>)}</div>
+    <div className="grid gap-5 xl:grid-cols-12">
+      <Card className="xl:col-span-7 space-y-4"><div className="flex items-center justify-between gap-2"><div><h2 className="sp-workspace-title">Platform inventory</h2><p className="text-xs" style={{color:"var(--fx-muted)"}}>Counts only; no simulated financial performance.</p></div><Layers size={21} style={{color:"var(--fx-royal)"}}/></div>
+        {overview.isLoading?<Skeleton className="h-40"/>:<div className="sp-inventory-list">{stats.filter(s=>s.allowed).map(s=><div key={s.label}><label>{s.label}</label><span className="sp-inventory-track">{s.v!==null&&<span style={{width:Math.max(s.v===0?0:4, s.v/Math.max(1,...stats.map(x=>x.v??0))*100)+"%",background:s.t==="violet"?"#8266ed":s.t==="mint"?"#0ab7ba":"#2459d9"}}/>}</span><strong>{fmt(s.v)}</strong></div>)}</div>}
+      </Card>
+      <Card className="xl:col-span-5 space-y-4"><div className="flex items-center justify-between"><h2 className="sp-workspace-title">Independent validation</h2><ShieldCheck size={22} style={{color:"var(--fx-aqua)"}}/></div><div className="flex flex-wrap gap-5 items-center">{mature!==null&&target>0?<ProgressRing value={mature} max={target} size={118} label={mature+"/"+target} sublabel="Mature"/>:<div className="sp-unavailable-ring"><Target size={28}/><strong>— / {target}</strong><small>Awaiting live data</small></div>}<div className="flex-1 min-w-[130px]"><Badge tone="violet">Outcomes sealed</Badge><p className="text-sm mt-3" style={{color:"var(--fx-muted)"}}>Research evaluation remains pending. Production eligibility is disabled.</p>{session.permissions.includes("validation:read")&&<Link className="sp-text-link mt-3" href="/app/validation">Open validation center <ArrowRight size={15}/></Link>}</div></div></Card>
+    </div>
+    <div><h2 className="sp-workspace-title mb-4">Your research workspaces</h2><div className="sp-workspace-grid">{modules.filter(m=>session.permissions.includes(m.p)).map(m=><Link href={m.h} key={m.h} className={"sp-workspace-card sp-tone-"+m.tone}><span className="sp-feature-icon"><m.i size={24}/></span><div><h3>{m.t}</h3><p>{m.d}</p></div><ArrowRight size={18}/></Link>)}</div></div>
+  </AppShell>
 }

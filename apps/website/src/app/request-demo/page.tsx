@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { Badge, Button, Callout, Card, Input } from "@flowos/ui";
 import { apiPost } from "@flowos/api-client";
@@ -14,6 +14,13 @@ export default function RequestDemoPage() {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<{ request_id: string; note: string } | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const plan = params.get("plan"), cycle = params.get("cycle");
+    if (plan && ["professional", "enterprise", "custom"].includes(plan)) {
+      setForm(current => ({...current, message: current.message || `Interested in ${plan} membership (${cycle === "annual" ? "yearly" : "monthly"}). Please provide plan details.`}));
+    }
+  }, []);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

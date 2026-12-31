@@ -4,7 +4,7 @@
  */
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { AuthSessionState } from "@flowos/shared-types";
 import { IMMUTABLE_GOVERNANCE } from "@flowos/shared-types";
 import { apiGet, apiPost, bumpAuthEpoch, setCsrfToken } from "@flowos/api-client";
@@ -40,24 +40,33 @@ const AuthContext = createContext<AuthContextValue>({
   switchOrg: async () => {},
 });
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({ children, onScopeChange }: { children: React.ReactNode; onScopeChange?: () => void }) {
   const [session, setSession] = useState<AuthSessionState>(EMPTY_SESSION);
   const [loading, setLoading] = useState(true);
+  const scopeRef = useRef("");
+  const applySession = useCallback((next:AuthSessionState) => {
+    const key = JSON.stringify([next.user?.user_id,next.active_org_id,next.required_step,next.mfa_verified,next.permissions.slice().sort()]);
+    if (scopeRef.current!==key) {
+      scopeRef.current=key;
+      bumpAuthEpoch();
+      onScopeChange?.();
+    }
+    setCsrfToken(next.csrf_token ?? null);
+    setSession(next);
+  },[onScopeChange]);
 
   const refresh = useCallback(async () => {
     try {
       const data = await apiGet<AuthSessionState>("/api/enterprise/auth/me");
-      setCsrfToken(data.csrf_token ?? null);
-      setSession(data);
+      applySession(data);
       return data;
     } catch {
-      setCsrfToken(null);
-      setSession(EMPTY_SESSION);
+      applySession(EMPTY_SESSION);
       return EMPTY_SESSION;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [applySession]);
 
   useEffect(() => {
     void refresh();
@@ -68,18 +77,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await apiPost("/api/enterprise/auth/logout");
     } finally {
       bumpAuthEpoch();
-      setCsrfToken(null);
-      setSession(EMPTY_SESSION);
+      onScopeChange?.();
+      applySession(EMPTY_SESSION);
     }
-  }, []);
+  }, [applySession,onScopeChange]);
 
   const switchOrg = useCallback(
     async (orgId: string) => {
       await apiPost("/api/enterprise/orgs/switch", { org_id: orgId });
       bumpAuthEpoch();
+      onScopeChange?.();
       await refresh();
     },
-    [refresh]
+    [refresh,onScopeChange]
   );
 
   return (

@@ -17,7 +17,7 @@ import urllib.request
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-API_PY = ROOT / "apps/enterprise-api/.venv/Scripts/python.exe"
+API_PY = Path(os.environ.get("FLOWOS_E2E_API_PYTHON", str(ROOT / ("apps/enterprise-api/.venv/Scripts/python.exe" if os.name == "nt" else "apps/enterprise-api/.venv/bin/python"))))
 SHOTS = ROOT / "docs/screenshots"
 SHOTS.mkdir(parents=True, exist_ok=True)
 
@@ -81,7 +81,7 @@ def main() -> None:
         stderr=subprocess.DEVNULL,
     )
     web_proc = subprocess.Popen(
-        ["npm.cmd", "--workspace", "@flowos/website", "run", "start", "--", "--hostname", "127.0.0.1", "--port", "3100"],
+        ["npm.cmd" if os.name == "nt" else "npm", "--workspace", "@flowos/website", "run", "start", "--", "--hostname", "127.0.0.1", "--port", "3100"],
         cwd=str(ROOT),
         env=env_web,
         stdout=subprocess.DEVNULL,
@@ -96,7 +96,10 @@ def main() -> None:
         results["checks"].append("servers_started")  # type: ignore[attr-defined]
 
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
+            browser_args = {"headless": True}
+            if os.environ.get("FLOWOS_E2E_BROWSER_EXECUTABLE"):
+                browser_args["executable_path"] = os.environ["FLOWOS_E2E_BROWSER_EXECUTABLE"]
+            browser = p.chromium.launch(**browser_args)
             context = browser.new_context(viewport={"width": 1440, "height": 900})
             page = context.new_page()
             console_errs: list[str] = []
@@ -136,14 +139,22 @@ def main() -> None:
 
             # 3. Verify key corporate routes load cleanly
             for route in ["/platform", "/ml-intelligence", "/research/russell-2000", "/model-governance", "/security", "/developers/api", "/status"]:
-                page.goto(f"http://127.0.0.1:3100{route}", wait_until="networkidle")
+                response = page.goto(f"http://127.0.0.1:3100{route}", wait_until="domcontentloaded")
+                assert response and response.status == 200, route
                 assert page.inner_text("h1").strip()
             results["checks"].append("corporate_routes_ok")  # type: ignore[attr-defined]
             page.screenshot(path=str(SHOTS / "06_status_page.png"), full_page=True)
             results["screenshots"].append("06_status_page.png")  # type: ignore[attr-defined]
 
-            # 4. Request Demo real submission
-            page.goto("http://127.0.0.1:3100/request-demo", wait_until="networkidle")
+            # 4. Pricing link and real demo request; no actual billing or activation.
+            response = page.goto("http://127.0.0.1:3100/pricing", wait_until="domcontentloaded")
+            assert response and response.status == 200
+            page.get_by_role("button", name="Yearly", exact=True).click()
+            page.get_by_text("Proposed yearly membership").first.wait_for()
+            page.get_by_role("link", name="Request plan details").click()
+            page.wait_for_url("**/request-demo?**", timeout=10_000)
+            page.wait_for_function("document.querySelector('#message')?.value.includes('yearly')", timeout=8_000)
+            results["checks"].append("pricing_plan_prefill_ok")
             page.fill('input[name="full_name"]', "Stakeholder QA")
             page.fill('input[name="work_email"]', "qa@example.org")
             page.fill('input[name="organization"]', "FlowOS Demo Org")
@@ -175,8 +186,7 @@ def main() -> None:
 
             page.get_by_role("button", name="Generate QR Code & Secret").click()
             page.wait_for_selector("img[alt='TOTP authenticator QR code']", timeout=10_000)
-            page.screenshot(path=str(SHOTS / "08_mfa_enroll_qr.png"), full_page=False)
-            results["screenshots"].append("08_mfa_enroll_qr.png")  # type: ignore[attr-defined]
+            # Do not capture enrollment QR codes, TOTP secrets, or recovery codes.
 
             secret = page.locator("div.font-mono.text-xs.font-bold").inner_text().strip()
             code = totp_now(secret)
@@ -201,7 +211,8 @@ def main() -> None:
                 ("/app/validation", "12_workspace_validation.png"),
                 ("/app/admin", "13_workspace_admin.png"),
             ]:
-                page.goto(f"http://127.0.0.1:3100{ws_path}", wait_until="networkidle")
+                response = page.goto(f"http://127.0.0.1:3100{ws_path}", wait_until="domcontentloaded")
+                assert response and response.status == 200, ws_path
                 page.wait_for_timeout(500)
                 if ws_path == "/app/quant":
                     page.fill('input[placeholder="Core Small-Cap"]', "E2E Watchlist")
@@ -211,8 +222,15 @@ def main() -> None:
                 results["screenshots"].append(shot_name)  # type: ignore[attr-defined]
 
             for extra in ["/app/experiments", "/app/data", "/app/risk", "/app/mlops", "/app/reports"]:
-                page.goto(f"http://127.0.0.1:3100{extra}", wait_until="networkidle")
-                assert page.inner_text("h1").strip()
+                response = page.goto(f"http://127.0.0.1:3100{extra}", wait_until="domcontentloaded")
+                assert response and response.status == 200, extra
+                page.get_by_role("heading", name={
+                    "/app/experiments": "Experiment Intelligence",
+                    "/app/data": "Data Intelligence",
+                    "/app/risk": "Risk & Governance",
+                    "/app/mlops": "MLOps Command Center",
+                    "/app/reports": "Research Reports Center",
+                }[extra], exact=True).wait_for(timeout=10_000)
 
             # 8. Dark mode toggle screenshot
             page.goto("http://127.0.0.1:3100/app", wait_until="networkidle")
