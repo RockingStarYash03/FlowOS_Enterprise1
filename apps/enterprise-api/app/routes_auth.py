@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 from datetime import datetime, timedelta, timezone
+import hmac
 import io
 import json
 from typing import Any
@@ -144,6 +145,17 @@ def _qr_svg_data_uri(uri: str) -> str:
     img.save(buf)
     b64 = base64.b64encode(buf.getvalue()).decode("ascii")
     return f"data:image/svg+xml;base64,{b64}"
+
+
+def _match_totp_step(totp: pyotp.TOTP, code: str, *, valid_window: int = 1) -> int | None:
+    cur = int(datetime.now(timezone.utc).timestamp()) // 30
+    candidates = [cur]
+    for offset in range(1, valid_window + 1):
+        candidates.extend((cur - offset, cur + offset))
+    for s in candidates:
+        if hmac.compare_digest(totp.at(s * 30), code):
+            return s
+    return None
 
 
 def build_auth_router() -> APIRouter:
@@ -396,9 +408,9 @@ def build_auth_router() -> APIRouter:
             secret = fernet.decrypt(u["totp_secret_encrypted"].encode("ascii")).decode("utf-8")
             totp = pyotp.TOTP(secret)
             code = body.code.strip()
-            if not totp.verify(code, valid_window=1):
+            step = _match_totp_step(totp, code, valid_window=1)
+            if step is None:
                 raise HTTPException(status_code=400, detail="Invalid 6-digit authenticator code.")
-            step = int(datetime.now(timezone.utc).timestamp() // 30)
             now = utc_now_iso()
             conn.execute("UPDATE users SET mfa_enrolled = 1, totp_last_step = ?, account_status = 'active', updated_at_utc = ? WHERE user_id = ?", (step, now, ctx.user_id))
             conn.execute("DELETE FROM recovery_codes WHERE user_id = ?", (ctx.user_id,))
@@ -431,9 +443,8 @@ def build_auth_router() -> APIRouter:
             secret = fernet.decrypt(u["totp_secret_encrypted"].encode("ascii")).decode("utf-8")
             totp = pyotp.TOTP(secret)
             code = body.code.strip()
-            now_ts = int(datetime.now(timezone.utc).timestamp())
-            step = now_ts // 30
-            if not totp.verify(code, valid_window=1):
+            step = _match_totp_step(totp, code, valid_window=1)
+            if step is None:
                 attempts = int(u["failed_mfa_attempts"]) + 1
                 lock_until = _iso_after(minutes=min(60, 2 ** (attempts - 4))) if attempts >= 5 else None
                 conn.execute("UPDATE users SET failed_mfa_attempts = ?, locked_until_utc = ? WHERE user_id = ?", (attempts, lock_until, ctx.user_id))

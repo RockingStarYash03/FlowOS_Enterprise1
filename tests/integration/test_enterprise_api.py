@@ -166,6 +166,15 @@ def test_full_onboarding_mfa_and_workspace_lifecycle(ent_env):
     csrf3 = re_login2.json()["csrf_token"]
     assert client.post("/api/enterprise/auth/mfa/recovery/verify", json={"code": rc}, headers={"X-FlowOS-CSRF": csrf3}).status_code == 401
 
-    # Replay same TOTP step fails
-    totp_now = pyotp.TOTP(secret).now()
-    assert client.post("/api/enterprise/auth/mfa/totp/verify", json={"code": totp_now}, headers={"X-FlowOS-CSRF": csrf3}).status_code == 409
+    # Replay same or older TOTP step fails deterministically across 30-second wall-clock boundaries
+    totp = pyotp.TOTP(secret)
+    prev_step_code = totp.at(((int(__import__("time").time()) // 30) - 1) * 30)
+    assert client.post("/api/enterprise/auth/mfa/totp/verify", json={"code": prev_step_code}, headers={"X-FlowOS-CSRF": csrf3}).status_code == 409
+    candidate_code = totp.now()
+    first_try = client.post("/api/enterprise/auth/mfa/totp/verify", json={"code": candidate_code}, headers={"X-FlowOS-CSRF": csrf3})
+    if first_try.status_code == 200:
+        re_login3 = client.post("/api/enterprise/auth/login", json={"email": "jane@flowos.local", "password": "SecurePass!2026"})
+        csrf4 = re_login3.json()["csrf_token"]
+        assert client.post("/api/enterprise/auth/mfa/totp/verify", json={"code": candidate_code}, headers={"X-FlowOS-CSRF": csrf4}).status_code == 409
+    else:
+        assert first_try.status_code == 409
