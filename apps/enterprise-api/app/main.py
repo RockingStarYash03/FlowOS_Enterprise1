@@ -16,6 +16,7 @@ from .routes_auth import build_auth_router
 from .routes_orgs import build_orgs_router
 from .routes_membership import build_membership_router
 from .routes_platform import build_platform_router
+from .routes_predictions import build_predictions_router
 from .security import SlidingRateLimiter, redact_text
 from .v4_proxy import V4BackendClient
 
@@ -122,6 +123,7 @@ def create_enterprise_app(settings: EnterpriseSettings | None = None) -> FastAPI
     app.include_router(build_orgs_router())
     app.include_router(build_membership_router())
     app.include_router(build_platform_router())
+    app.include_router(build_predictions_router())
     return app
 
 

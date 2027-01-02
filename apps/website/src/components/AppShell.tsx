@@ -20,6 +20,7 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  Sparkles,
   Target,
   TrendingUp,
   X,
@@ -31,6 +32,7 @@ import { ThemeToggle } from "./ThemeToggle";
 
 const NAV_ITEMS = [
   { href: "/app", permission: "workspace:read", label: "Executive Overview", short: "Overview", icon: LayoutDashboard },
+  { href: "/app/predictions", permission: "research:read", label: "Prediction Intelligence", short: "Predictions", icon: Sparkles },
   { href: "/app/quant", permission: "research:read", label: "Quantitative Intelligence", short: "Quant", icon: TrendingUp },
   { href: "/app/studio", permission: "models:read", label: "Machine Learning Studio", short: "ML Studio", icon: FlaskConical },
   { href: "/app/experiments", permission: "experiments:read", label: "Experiment Intelligence", short: "Experiments", icon: BarChart3 },
@@ -161,7 +163,7 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
 
       <nav className="sp-dashboard-nav flex-1 overflow-y-auto p-3 space-y-1" aria-label="Workspace navigation">
         {[
-          {name:"Workspace",paths:["/app","/app/quant","/app/studio","/app/experiments","/app/data"]},
+          {name:"Workspace",paths:["/app","/app/predictions","/app/quant","/app/studio","/app/experiments","/app/data"]},
           {name:"Trust & operations",paths:["/app/risk","/app/mlops","/app/validation","/app/reports"]},
           {name:"Organization",paths:["/app/membership","/app/admin"]},
         ].map(group=>{

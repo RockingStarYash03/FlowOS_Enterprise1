@@ -57,6 +57,14 @@ class EnterpriseDB:
                 "INSERT OR IGNORE INTO schema_migrations (version, applied_at_utc, description) VALUES (2, ?, ?)",
                 (utc_now_iso(), "Organization membership inquiry lifecycle (no billing or entitlement activation)"),
             )
+        third = self.migration_sql_path.with_name("003_prediction_history.sql")
+        if third.is_file():
+            with self.connect() as conn:
+                conn.executescript(third.read_text(encoding="utf-8"))
+                conn.execute(
+                    "INSERT OR IGNORE INTO schema_migrations (version, applied_at_utc, description) VALUES (3, ?, ?)",
+                    (utc_now_iso(), "Org-scoped historical research replay history (separate from prospective ledger)"),
+                )
 
     def health_check(self) -> dict[str, object]:
         with self.connect() as conn:

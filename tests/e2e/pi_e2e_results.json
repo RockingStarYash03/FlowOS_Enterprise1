@@ -1,0 +1,21 @@
+{
+  "checks": [
+    "all_3_services_ready",
+    "mfa_onboarding_ok",
+    "overview_live_connected",
+    "genuine_frozen_replay_verified",
+    "compare_models_verified",
+    "org_history_persisted",
+    "ml_studio_regression_ok"
+  ],
+  "console_errors": [],
+  "token_leaks": 0,
+  "overflow": [],
+  "screenshots": [
+    "pi_01_desktop_analysis.png",
+    "pi_02_compare_models.png",
+    "pi_03_dark_mode.png",
+    "pi_04_mobile_390.png"
+  ],
+  "displayed_probability": "47.90%"
+}

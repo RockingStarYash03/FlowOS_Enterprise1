@@ -90,6 +90,8 @@
 .sp-dashboard-nav a{min-height:43px;font-size:13px;border-radius:11px;}
 .sp-app-header{box-shadow:0 3px 15px #173b8108;}
 .sp-workspace-hero{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:28px;border:1px solid #d9e3fb;border-radius:22px;background:radial-gradient(ellipse at 95% 10%,#dff9f2 0%,transparent 60%),linear-gradient(130deg,#e9efff,#f4efff);color:#173b81;}
+[data-theme="dark"] .sp-workspace-hero{border-color:var(--fx-border);background:radial-gradient(ellipse at 95% 10%,rgba(10,183,186,0.18) 0%,transparent 60%),linear-gradient(130deg,#162544,#1d1e42);color:var(--fx-heading);}
+[data-theme="dark"] .sp-workspace-hero p{color:var(--fx-muted);}
 .sp-workspace-hero h2{font-size:clamp(23px,3vw,36px);line-height:1.1;letter-spacing:-.045em;font-weight:800;}
 .sp-workspace-hero p{color:#526586;font-size:14px;line-height:1.6;margin:9px 0 0;max-width:630px;}
 .sp-workspace-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
